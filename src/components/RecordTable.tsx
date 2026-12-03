@@ -1,8 +1,8 @@
 import type { Field, Item } from '../core/types'
-import { Button } from '../library'
+import { Button, StatusPill } from '../library'
 
-export default function RecordTable({ items, fields, editable, onEdit }: {
-  items: Item[]; fields: Field[]; editable: boolean; onEdit: (item: Item) => void
+export default function RecordTable({ items, fields, editable, pending, onEdit }: {
+  items: Item[]; fields: Field[]; editable: boolean; pending: Set<string>; onEdit: (item: Item) => void
 }) {
   if (!items.length) return <div className="empty">没有符合条件的记录。请调整搜索或分组。</div>
   return <div className="table-scroll"><table aria-label="业务记录">
@@ -10,9 +10,12 @@ export default function RecordTable({ items, fields, editable, onEdit }: {
       {fields.map(field => <th scope="col" key={field.key}>{field.label} {field.unit && <small>{field.unit}</small>}</th>)}
       <th scope="col">备注</th>{editable && <th scope="col">操作</th>}
     </tr></thead>
-    <tbody>{items.map(item => <tr key={item.id}><th scope="row">{item.name}</th><td>{item.group}</td>
+    <tbody>{items.map(item => <tr key={item.id}>
+      <th scope="row">{item.name} {pending.has(item.id) && <StatusPill tone="warn">待定</StatusPill>}</th><td>{item.group}</td>
       {fields.map(field => <td key={field.key}>{item.values[field.key]}</td>)}<td>{item.note || '—'}</td>
-      {editable && <td><Button className="small-button" onClick={() => onEdit(item)} aria-label={'编辑 ' + item.name}>编辑</Button></td>}
+      {editable && <td>{pending.has(item.id)
+        ? <small>待定</small>
+        : <Button className="small-button" onClick={() => onEdit(item)} aria-label={'编辑 ' + item.name}>编辑</Button>}</td>}
     </tr>)}</tbody>
   </table></div>
 }
